@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Composio &times; Bhanu Kumar &middot; Proof of Work</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Sora:wght@300;400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+
+:root{
+  --bg:       #06070a;
+  --bg2:      #0b0d12;
+  --bg3:      #10131a;
+  --bg4:      #151923;
+  --bg5:      #1b202c;
+  --bdr:      rgba(255,255,255,0.07);
+  --bmd:      rgba(255,255,255,0.13);
+  --blg:      rgba(255,255,255,0.22);
+  --t1:       #eef1f7;
+  --t2:       #8b91a3;
+  --t3:       #4b5261;
+  --signal:      #5fd8ff;
+  --signal-dim:  rgba(95,216,255,0.10);
+  --signal-glow: rgba(95,216,255,0.24);
+  --signal-t:    #92e6ff;
+  --violet:      #b391ff;
+  --violet-dim:  rgba(179,145,255,0.11);
+  --violet-glow: rgba(179,145,255,0.22);
+  --violet-t:    #cdb6ff;
+  --red:         #ef6b62;
+  --red-dim:     rgba(239,107,98,0.10);
+  --red-t:       #f3948c;
+  --green:       #5fe0a8;
+  --green-dim:   rgba(95,224,168,0.10);
+}
+
+html{scroll-behavior:smooth;scroll-padding-top:64px;}
+body{
+  background:var(--bg);color:var(--t1);
+  font-family:'Sora',system-ui,sans-serif;
+  font-size:16px;line-height:1.7;font-weight:400;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(680px 460px at 12% -6%, rgba(95,216,255,0.06), transparent 60%),
+    radial-gradient(620px 420px at 96% 8%, rgba(179,145,255,0.05), transparent 60%);
+}
+
+::selection{background:var(--signal-dim);color:var(--t1);}
+a{color:inherit;}
+img,svg{display:block;}
+
+.pbar{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--signal),var(--violet));z-index:500;width:0%;transition:width 0.1s linear;}
+
+.nav{
+  position:sticky;top:0;z-index:300;
+  background:rgba(6,7,10,0.92);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--bdr);
+  padding:0 5vw;
+}
+.nav-i{max-width:1180px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:60px;gap:16px;}
+.nav-brand{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--t1);letter-spacing:0.02em;white-space:nowrap;display:flex;align-items:center;gap:8px;text-decoration:none;}
+.nav-brand .dot{width:6px;height:6px;border-radius:50%;background:var(--signal);box-shadow:0 0 0 0 var(--signal-glow);animation:dotpulse 2.6s ease-in-out infinite;}
+@keyframes dotpulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.45;transform:scale(0.72);}}
+.nav-brand b{font-weight:500;color:var(--t1);}
+.nav-brand span{color:var(--t3);}
+.nav-links{display:flex;gap:2px;flex-wrap:wrap;}
+.np{font-size:12px;font-weight:500;padding:6px 12px;border-radius:6px;border:1px solid transparent;color:var(--t2);background:transparent;text-decoration:none;transition:all 0.13s;white-space:nowrap;font-family:'JetBrains Mono',monospace;letter-spacing:0.01em;}
+.np:hover{border-color:var(--bdr);color:var(--t1);background:var(--bg3);}
+.np.cta{background:var(--signal);border-color:var(--signal);color:#04141c;font-weight:600;margin-left:6px;}
+.np.cta:hover{opacity:0.88;}
+.hbg{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;padding:4px;flex-shrink:0;}
+.hbg span{display:block;width:20px;height:1.5px;background:var(--t1);border-radius:2px;transition:transform .3s,opacity .3s;}
+.hbg.open span:nth-child(1){transform:translateY(6.5px) rotate(45deg);}
+.hbg.open span:nth-child(2){opacity:0;}
+.hbg.open span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg);}
+.mob-menu{display:none;position:fixed;inset:0;top:60px;background:var(--bg);z-index:290;flex-direction:column;padding:26px 5vw;gap:0;border-top:1px solid var(--bdr);}
+.mob-menu.open{display:flex;}
+.mob-menu a{display:block;font-size:18px;font-family:'Newsreader',serif;font-style:italic;font-weight:400;color:var(--t1);text-decoration:none;padding:15px 0;border-bottom:1px solid var(--bdr);}
+.mob-menu a:last-child{border-bottom:none;}
+.mob-menu a.mcta{color:var(--signal-t);}
+@media(max-width:760px){.nav-links{display:none;}.hbg{display:flex;}}
+
+.wrap{max-width:1180px;margin:0 auto;padding:0 5vw;position:relative;z-index:1;}
+section.part{padding:84px 0;border-bottom:1px solid var(--bdr);}
+
+.rv{opacity:0;transform:translateY(14px);transition:opacity 0.55s ease,transform 0.55s ease;}
+.rv.in{opacity:1;transform:none;}
+
+.hero{padding:86px 5vw 76px;max-width:1180px;margin:0 auto;position:relative;z-index:1;border-bottom:1px solid var(--bdr);}
+.hero-eyebrow{font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:500;letter-spacing:0.13em;text-transform:uppercase;color:var(--t3);margin-bottom:22px;}
+.hero-hed{font-family:'Newsreader',serif;font-weight:400;font-style:italic;font-size:clamp(34px,6vw,64px);line-height:1.08;letter-spacing:-0.01em;color:var(--t1);margin-bottom:18px;max-width:840px;}
+.hero-hed em{color:var(--signal-t);font-style:italic;}
+.hero-sub{font-size:clamp(15px,1.7vw,17.5px);color:var(--t2);max-width:560px;line-height:1.65;margin-bottom:32px;font-weight:400;}
+.hero-sub strong{color:var(--t1);font-weight:600;}
+
+.tr-caption{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--t3);letter-spacing:0.04em;margin-bottom:14px;}
+.tr-tasks{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
+.tr-task{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--t2);background:transparent;border:1px solid var(--bdr);border-radius:20px;padding:8px 15px;cursor:pointer;transition:all .15s;}
+.tr-task:hover{border-color:var(--bmd);color:var(--t1);}
+.tr-task.on{background:var(--bg4);border-color:var(--signal);color:var(--signal-t);}
+
+.tr-widget{background:var(--bg2);border:1px solid var(--bdr);border-radius:14px;padding:22px;margin-bottom:14px;display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media(max-width:700px){.tr-widget{grid-template-columns:1fr;}}
+.tr-col{background:var(--bg3);border-radius:10px;padding:16px;display:flex;flex-direction:column;min-height:250px;}
+.tr-col.bad{border:1px solid rgba(239,107,98,0.2);}
+.tr-col.good{border:1px solid rgba(95,216,255,0.22);}
+.tr-col-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.tr-col-lab{font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.1em;text-transform:uppercase;}
+.tr-col.bad .tr-col-lab{color:var(--red-t);}
+.tr-col.good .tr-col-lab{color:var(--signal-t);}
+.tr-col-count{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--t3);}
+.tr-meter{height:5px;border-radius:4px;background:var(--bg5);overflow:hidden;margin-bottom:12px;}
+.tr-meter-fill{height:100%;border-radius:4px;width:0%;transition:width 0.6s cubic-bezier(.2,.8,.2,1);}
+.tr-col.bad .tr-meter-fill{background:linear-gradient(90deg,var(--red),#f3948c);}
+.tr-col.good .tr-meter-fill{background:linear-gradient(90deg,var(--signal),var(--violet));}
+.tr-chips{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;flex:1;}
+.tr-chip{font-family:'JetBrains Mono',monospace;font-size:10px;padding:5px 8px;border-radius:5px;white-space:nowrap;opacity:0;transform:translateY(-6px);transition:opacity .35s ease,transform .35s ease;}
+.tr-chip.in{opacity:1;transform:none;}
+.tr-col.bad .tr-chip{background:rgba(239,107,98,0.08);color:var(--red-t);border:1px solid rgba(239,107,98,0.18);}
+.tr-col.good .tr-chip{background:var(--signal-dim);color:var(--signal-t);border:1px solid rgba(95,216,255,0.24);}
+.tr-col.good .tr-chip.exec{background:var(--green-dim);color:var(--green);border-color:rgba(95,224,168,0.3);font-weight:600;}
+.tr-result{margin-top:12px;padding-top:12px;border-top:1px solid var(--bdr);opacity:0;transition:opacity .4s ease;}
+.tr-result.in{opacity:1;}
+.tr-result-lab{font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--t3);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:5px;}
+.tr-result-val{font-family:'Newsreader',serif;font-style:italic;font-size:15px;color:var(--t1);}
+.tr-controls{display:flex;align-items:center;justify-content:space-between;gap:14px;}
+.tr-dots{display:flex;gap:7px;}
+.tr-dot{width:8px;height:8px;border-radius:50%;background:var(--bmd);border:none;cursor:pointer;padding:0;transition:background .15s,transform .15s;}
+.tr-dot:hover{transform:scale(1.25);}
+.tr-dot.on{background:var(--signal);}
+.replay-btn{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--t2);background:transparent;border:1px solid var(--bdr);border-radius:7px;padding:7px 13px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:all 0.15s;}
+.replay-btn:hover{border-color:var(--bmd);color:var(--t1);background:var(--bg3);}
+.replay-btn svg{width:12px;height:12px;}
+.replay-btn.invite{animation:invitePulse 1.15s ease-in-out 3;}
+@keyframes invitePulse{0%,100%{transform:scale(1);border-color:var(--bdr);}50%{transform:scale(1.045);border-color:rgba(95,216,255,0.5);color:var(--signal-t);}}
+
+.hero-checklist{margin-top:22px;}
+.hero-checklist-lab{display:block;font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:0.1em;text-transform:uppercase;color:var(--t3);margin-bottom:12px;}
+.hero-toc{display:flex;gap:8px;flex-wrap:wrap;}
+.toc-pill{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--t3);text-decoration:none;letter-spacing:0.02em;padding:7px 13px;border:1px solid var(--bdr);border-radius:20px;transition:all 0.15s;}
+.toc-pill:hover{color:var(--t1);border-color:var(--bmd);background:var(--bg3);}
+.toc-pill.check{display:inline-flex;align-items:center;gap:6px;color:var(--t2);}
+.toc-pill.check svg{width:11px;height:11px;color:var(--signal-t);flex-shrink:0;}
+.toc-pill.check:hover{color:var(--t1);}
+.hero-sig-line{margin-top:30px;font-family:'Newsreader',serif;font-style:italic;font-size:15px;color:var(--t3);padding-top:24px;border-top:1px solid var(--bdr);max-width:520px;}
+
+.sec-label{display:flex;align-items:center;gap:14px;margin-bottom:28px;flex-wrap:wrap;}
+.sec-num{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--signal-t);background:var(--signal-dim);border:1px solid rgba(95,216,255,0.22);border-radius:4px;padding:3px 10px;white-space:nowrap;}
+.sec-title{font-size:11px;font-weight:600;letter-spacing:0.13em;text-transform:uppercase;color:var(--t3);font-family:'JetBrains Mono',monospace;}
+.part-h{font-family:'Newsreader',serif;font-style:italic;font-weight:400;font-size:clamp(23px,3.2vw,34px);line-height:1.24;color:var(--t1);margin-bottom:14px;max-width:780px;}
+.part-lead{font-size:15px;color:var(--t2);line-height:1.75;max-width:680px;margin-bottom:34px;}
+.part-lead strong{color:var(--t1);font-weight:600;}
+
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px;}
+.tab{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:500;padding:7px 16px;border-radius:7px;border:1px solid var(--bdr);color:var(--t2);background:transparent;cursor:pointer;transition:all 0.13s;}
+.tab:hover{border-color:var(--bmd);color:var(--t1);}
+.tab.on{background:var(--bg4);border-color:var(--bmd);color:var(--t1);}
+.tab.on.gold{border-color:rgba(179,145,255,0.4);color:var(--violet-t);background:var(--violet-dim);}
+.tpanel{display:none;}
+.tpanel.on{display:block;}
+.panel-box{background:var(--bg2);border:1px solid var(--bdr);border-radius:12px;padding:26px;}
+.panel-box.gold{border-color:rgba(179,145,255,0.18);}
+.panel-tag{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--t3);margin-bottom:14px;display:block;}
+.panel-h{font-family:'Newsreader',serif;font-style:italic;font-weight:400;font-size:clamp(17px,2.2vw,22px);color:var(--t1);line-height:1.34;margin-bottom:14px;}
+.panel-body{font-size:14.5px;color:var(--t2);line-height:1.78;}
+.panel-body strong{color:var(--t1);font-weight:600;}
+.panel-why{margin-top:16px;font-size:12.5px;color:var(--t3);line-height:1.68;padding:13px 15px;background:var(--bg3);border-radius:7px;border-left:2px solid rgba(179,145,255,0.4);}
+.panel-why strong{color:var(--t2);}
+.asset-card{margin-top:16px;background:var(--bg3);border:1px solid var(--bdr);border-radius:10px;padding:18px 20px;}
+.asset-tag{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--violet-t);margin-bottom:10px;display:inline-block;background:var(--violet-dim);padding:3px 9px;border-radius:4px;}
+.asset-text{font-size:14px;color:var(--t1);line-height:1.7;font-style:italic;font-family:'Newsreader',serif;}
+
+/* ===== POSITIONING MAP ===== */
+.pmap{background:var(--bg2);border:1px solid var(--bdr);border-radius:12px;padding:22px 22px 16px;margin-bottom:30px;}
+.pmap-cap{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t3);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:14px;}
+.pmap svg{width:100%;height:auto;display:block;}
+.pmap-dot-lab{font-family:'JetBrains Mono',monospace;font-size:10.5px;}
+
+/* ===== TIMELINE ===== */
+.tl{display:flex;align-items:flex-start;margin-bottom:26px;}
+.tl-node{flex:1;display:flex;flex-direction:column;align-items:center;position:relative;text-align:center;padding-top:5px;}
+.tl-node::before{content:'';position:absolute;top:9px;left:-50%;width:100%;height:1px;background:var(--bdr);z-index:1;}
+.tl-node:first-child::before{display:none;}
+.tl-dot{width:9px;height:9px;border-radius:50%;background:var(--signal);border:2px solid var(--bg2);z-index:2;position:relative;}
+.tl-node.gold .tl-dot{background:var(--violet);}
+.tl-lab{margin-top:10px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:0.06em;}
+@media(max-width:700px){
+  .tl{flex-direction:column;align-items:flex-start;gap:14px;}
+  .tl-node{flex-direction:row;align-items:center;text-align:left;padding-top:0;width:100%;}
+  .tl-node::before{display:none;}
+  .tl-lab{margin-top:0;margin-left:10px;}
+}
+
+/* ===== SPECTRUM ===== */
+.spectrum{position:relative;margin:8px 0 34px;padding:0 4px;}
+.spectrum-track{position:relative;height:2px;background:linear-gradient(90deg,var(--t3),var(--signal));border-radius:2px;margin-bottom:0;}
+.spectrum-nodes{display:flex;justify-content:space-between;position:relative;top:-5px;}
+.spectrum-node{display:flex;flex-direction:column;align-items:center;width:33.3%;}
+.spectrum-node:first-child{align-items:flex-start;}
+.spectrum-node:last-child{align-items:flex-end;}
+.spectrum-dot{width:11px;height:11px;border-radius:50%;background:var(--bg2);border:2px solid var(--t3);}
+.spectrum-node:last-child .spectrum-dot{border-color:var(--signal);background:var(--signal-dim);}
+.spectrum-lab{margin-top:10px;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t2);text-transform:uppercase;letter-spacing:0.05em;text-align:center;max-width:150px;}
+.spectrum-node:first-child .spectrum-lab{text-align:left;}
+.spectrum-node:last-child .spectrum-lab{text-align:right;color:var(--signal-t);}
+@media(max-width:600px){
+  .spectrum-lab{font-size:9px;max-width:90px;}
+}
+
+.lp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:34px;}
+@media(max-width:900px){.lp-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:560px){.lp-grid{grid-template-columns:1fr;}}
+.lp-card{background:var(--bg2);border:1px solid var(--bdr);border-radius:10px;padding:20px 18px;}
+.lp-card.gold{border-color:rgba(179,145,255,0.28);background:var(--violet-dim);}
+.lp-tag{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--signal-t);background:var(--signal-dim);border:1px solid rgba(95,216,255,0.2);border-radius:4px;padding:3px 9px;display:inline-block;margin-bottom:12px;}
+.lp-card.gold .lp-tag{color:var(--violet-t);background:rgba(179,145,255,0.16);border-color:rgba(179,145,255,0.3);}
+.lp-card h4{font-family:'Newsreader',serif;font-style:italic;font-weight:500;font-size:17px;color:var(--t1);margin-bottom:12px;}
+.lp-card p{font-size:12.5px;color:var(--t2);line-height:1.62;}
+
+.cmp-table{background:var(--bg2);border:1px solid var(--bdr);border-radius:12px;overflow:hidden;margin-bottom:20px;}
+.cmp-row{display:grid;grid-template-columns:150px repeat(4,1fr);border-bottom:1px solid var(--bdr);}
+.cmp-row:last-child{border-bottom:none;}
+.cmp-cell{padding:14px 16px;font-size:12.5px;color:var(--t2);line-height:1.55;border-right:1px solid var(--bdr);}
+.cmp-row .cmp-cell:last-child{border-right:none;}
+.cmp-head-row{background:var(--bg3);}
+.cmp-head-row .cmp-cell{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.05em;text-transform:uppercase;color:var(--t3);font-weight:600;padding:12px 16px;}
+.cmp-head-row .cmp-cell.win{color:var(--signal-t);}
+.cmp-row .cmp-cell:first-child{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--t3);letter-spacing:0.02em;}
+@media(max-width:820px){
+  .cmp-row{grid-template-columns:1fr;}
+  .cmp-cell{border-right:none;border-bottom:1px solid var(--bdr);}
+  .cmp-row .cmp-cell:last-child{border-bottom:none;}
+}
+
+.pull{margin-top:26px;font-family:'Newsreader',serif;font-style:italic;font-weight:400;font-size:clamp(18px,2.6vw,24px);color:var(--t1);line-height:1.45;border-left:2px solid var(--violet);padding-left:20px;max-width:680px;}
+.disclaimer{margin-top:16px;font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--t3);line-height:1.7;}
+
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-bottom:30px;}
+@media(max-width:820px){.flow{grid-template-columns:1fr;}}
+.flow-step{background:var(--bg2);border:1px solid var(--bdr);padding:20px 18px;position:relative;}
+.flow-step:not(:last-child){border-right:none;}
+@media(max-width:820px){.flow-step:not(:last-child){border-right:1px solid var(--bdr);border-bottom:none;}}
+.flow-step:first-child{border-radius:10px 0 0 10px;}
+.flow-step:last-child{border-radius:0 10px 10px 0;}
+@media(max-width:820px){.flow-step{border-radius:0;}.flow-step:first-child{border-radius:10px 10px 0 0;}.flow-step:last-child{border-radius:0 0 10px 10px;}}
+.flow-num{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--signal-t);letter-spacing:0.08em;margin-bottom:10px;}
+.flow-step h4{font-family:'Newsreader',serif;font-style:italic;font-weight:500;font-size:16px;color:var(--t1);margin-bottom:8px;}
+.flow-step p{font-size:12px;color:var(--t2);line-height:1.6;}
+.flow-arr{display:none;position:absolute;right:-11px;top:50%;transform:translateY(-50%);width:22px;height:22px;background:var(--bg);border:1px solid var(--bdr);border-radius:50%;align-items:center;justify-content:center;color:var(--t3);font-size:11px;z-index:2;}
+@media(min-width:821px){.flow-step:not(:last-child) .flow-arr{display:flex;}}
+
+.buyer-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px;}
+@media(max-width:820px){.buyer-grid{grid-template-columns:1fr;}}
+.buyer-card{background:var(--bg2);border:1px solid var(--bdr);border-radius:10px;padding:20px;}
+.buyer-tag{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--t3);margin-bottom:10px;}
+.buyer-card h4{font-family:'Newsreader',serif;font-style:italic;font-weight:500;font-size:17px;color:var(--t1);margin-bottom:10px;}
+.buyer-card p{font-size:12.5px;color:var(--t2);line-height:1.65;margin-bottom:8px;}
+.buyer-card p.line strong{color:var(--signal-t);font-weight:600;}
+
+.wgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+@media(max-width:760px){.wgrid{grid-template-columns:1fr;}}
+.wcard{display:block;background:var(--bg2);border:1px solid var(--bdr);border-radius:10px;padding:22px;text-decoration:none;transition:all 0.15s;position:relative;}
+.wcard:hover{border-color:var(--bmd);background:var(--bg3);}
+.wcard-tag{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--t3);letter-spacing:0.04em;text-transform:uppercase;display:block;margin-bottom:10px;}
+.wcard h4{font-family:'Newsreader',serif;font-style:italic;font-weight:500;font-size:19px;color:var(--t1);margin-bottom:8px;}
+.wcard p{font-size:13.5px;color:var(--t2);line-height:1.68;margin-bottom:6px;}
+.wcard-arr{position:absolute;top:22px;right:22px;color:var(--t3);font-size:14px;transition:all 0.15s;}
+.wcard:hover .wcard-arr{color:var(--violet-t);transform:translateX(2px);}
+.wcard.full{grid-column:1/-1;}
+
+.sig{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:24px;padding:56px 0 60px;}
+.sig-name{font-family:'Newsreader',serif;font-style:italic;font-size:26px;color:var(--t1);margin-bottom:8px;}
+.sig-name span{color:var(--t3);}
+.sig-links{font-size:13.5px;color:var(--t2);line-height:1.9;}
+.sig-links a{text-decoration:none;color:var(--t2);transition:color 0.15s;}
+.sig-links a:hover{color:var(--signal-t);}
+.sig-btns{display:flex;gap:10px;flex-wrap:wrap;}
+.sbtn{font-family:'JetBrains Mono',monospace;font-size:12.5px;font-weight:500;padding:11px 20px;border-radius:8px;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:all 0.15s;}
+.sbtn.pri{background:var(--signal);color:#04141c;}
+.sbtn.pri:hover{opacity:0.88;}
+.sbtn.ghost{border:1px solid var(--bdr);color:var(--t1);}
+.sbtn.ghost:hover{border-color:var(--bmd);background:var(--bg3);}
+.note{font-size:11.5px;color:var(--t3);font-family:'JetBrains Mono',monospace;padding:22px 0 40px;border-top:1px solid var(--bdr);}
+
+@media(max-width:600px){
+  .sec-label{flex-wrap:wrap;}
+  section.part{padding:60px 0;}
+  .hero{padding:64px 5vw 56px;}
+  .lp-grid{margin-bottom:24px;}
+}
+</style>
+</head>
+<body id="top">
+
+<div class="pbar" id="pbar"></div>
+
+<nav class="nav">
+  <div class="nav-i">
+    <a href="#top" class="nav-brand"><span class="dot"></span><b>Bhanu Kumar</b><span>&nbsp;&times;&nbsp;Composio</span></a>
+    <div class="nav-links">
+      <a class="np" href="#narrative">Narrative</a>
+      <a class="np" href="#launch">Launch</a>
+      <a class="np" href="#proof">Proof</a>
+      <a class="np" href="#workflow">Workflow</a>
+      <a class="np" href="#landscape">Landscape</a>
+      <a class="np" href="#work">Similar Work</a>
+      <a class="np cta" href="mailto:bhanukumar0902@gmail.com">Get in touch</a>
+    </div>
+    <button class="hbg" id="hbg" onclick="toggleMob()"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<div class="mob-menu" id="mobm">
+  <a href="#narrative" onclick="closeMob()">01 / Narrative</a>
+  <a href="#launch" onclick="closeMob()">02 / Launch</a>
+  <a href="#proof" onclick="closeMob()">03 / Proof &amp; Content</a>
+  <a href="#workflow" onclick="closeMob()">04 / Agentic Workflow</a>
+  <a href="#landscape" onclick="closeMob()">05 / Landscape</a>
+  <a href="#work" onclick="closeMob()">06 / Similar Work</a>
+  <a class="mcta" href="mailto:bhanukumar0902@gmail.com" onclick="closeMob()">Get in touch &rarr;</a>
+</div>
+
+<section class="hero">
+  <div class="hero-eyebrow">Proof of Work &middot; Product Marketing</div>
+  <h1 class="hero-hed">The problem isn't a thousand tools. It's picking the <em>right one</em>.</h1>
+  <p class="hero-sub">Composio solves a routing problem, not an integration problem. This Proof of Work explores how I'd position that story, launch it, close the content gaps, and build the internal workflows around it.</p>
+
+  <div class="tr-caption">Pick a task. Watch what changes when the agent stops loading the whole catalog.</div>
+  <div class="tr-tasks" id="trTasks"></div>
+
+  <div class="tr-widget">
+    <div class="tr-col bad">
+      <div class="tr-col-head">
+        <span class="tr-col-lab">Without routing</span>
+        <span class="tr-col-count" id="badCount">0 schemas</span>
+      </div>
+      <div class="tr-meter"><div class="tr-meter-fill" id="badMeter"></div></div>
+      <div class="tr-chips" id="badChips"></div>
+    </div>
+    <div class="tr-col good">
+      <div class="tr-col-head">
+        <span class="tr-col-lab">Composio Tool Router</span>
+        <span class="tr-col-count" id="goodCount">0 schemas</span>
+      </div>
+      <div class="tr-meter"><div class="tr-meter-fill" id="goodMeter"></div></div>
+      <div class="tr-chips" id="goodChips"></div>
+      <div class="tr-result" id="trResult">
+        <div class="tr-result-lab">Executed</div>
+        <div class="tr-result-val" id="trResultText"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tr-controls">
+    <div class="tr-dots" id="trDots"></div>
+    <button class="replay-btn" id="replayBtn" onclick="replayRouter()">
+      <svg viewBox="0 0 12 12" fill="none"><path d="M10 3.5a4.5 4.5 0 1 0 1 2.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M10 1v3h-3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Run another task
+    </button>
+  </div>
+
+  <div class="hero-checklist">
+    <span class="hero-checklist-lab">This Proof of Work includes</span>
+    <div class="hero-toc">
+      <a class="toc-pill check" href="#narrative"><svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6.3l2.3 2.3L9.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Positioning</a>
+      <a class="toc-pill check" href="#launch"><svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6.3l2.3 2.3L9.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Launch Plan</a>
+      <a class="toc-pill check" href="#proof"><svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6.3l2.3 2.3L9.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Content Audit</a>
+      <a class="toc-pill check" href="#workflow"><svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6.3l2.3 2.3L9.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Agentic Workflow</a>
+      <a class="toc-pill check" href="#landscape"><svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6.3l2.3 2.3L9.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Competitive Landscape</a>
+      <a class="toc-pill check" href="#work"><svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6.3l2.3 2.3L9.5 3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Similar Work</a>
+    </div>
+  </div>
+
+  <p class="hero-sig-line">Everything below is written as if I joined Composio on Monday.</p>
+</section>
+
+<!-- 01 NARRATIVE -->
+<section class="part" id="narrative">
+  <div class="wrap">
+    <div class="sec-label rv"><span class="sec-num">01</span><span class="sec-title">Positioning &amp; Narrative</span></div>
+    <h2 class="part-h rv">The homepage describes the product. It doesn't yet sell the differentiation.</h2>
+    <p class="part-lead rv">Composio's homepage leads with a list of apps: Gmail, Slack, GitHub, Notion, MCP or API, 1,000+ more. That's accurate, and every credible competitor can say the same sentence.</p>
+    <p class="part-lead rv">The real differentiation, meta-tools that stop an agent from choking on its own catalog, and a learning loop that gets sharper with use, sits several clicks deep in the docs. It should be closer to the headline.</p>
+
+    <div class="pmap rv">
+      <div class="pmap-cap">Where Composio actually sits</div>
+      <svg viewBox="0 0 640 300" xmlns="http://www.w3.org/2000/svg">
+        <rect x="320" y="20" width="290" height="140" fill="var(--signal-dim)" rx="6"></rect>
+        <line x1="50" y1="260" x2="610" y2="260" stroke="var(--bdr)" stroke-width="1"></line>
+        <line x1="50" y1="20" x2="50" y2="260" stroke="var(--bdr)" stroke-width="1"></line>
+        <text x="330" y="14" font-family="JetBrains Mono, monospace" font-size="9.5" fill="var(--signal-t)" letter-spacing="0.06em">WHERE COMPOSIO WINS</text>
+        <text x="50" y="280" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--t3)" letter-spacing="0.05em">FIXED WORKFLOWS</text>
+        <text x="610" y="280" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--t3)" letter-spacing="0.05em" text-anchor="end">AGENT-NATIVE</text>
+        <text x="44" y="255" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--t3)" letter-spacing="0.05em" text-anchor="end">FEW APPS</text>
+        <text x="44" y="30" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--t3)" letter-spacing="0.05em" text-anchor="end">MANY APPS</text>
+
+        <circle cx="140" cy="65" r="6" fill="var(--t3)"></circle>
+        <text x="155" y="69" font-family="JetBrains Mono, monospace" font-size="11" fill="var(--t2)">Zapier / Make</text>
+
+        <circle cx="180" cy="130" r="6" fill="var(--t3)"></circle>
+        <text x="195" y="134" font-family="JetBrains Mono, monospace" font-size="11" fill="var(--t2)">n8n (self-hosted)</text>
+
+        <circle cx="470" cy="210" r="6" fill="var(--t3)"></circle>
+        <text x="485" y="214" font-family="JetBrains Mono, monospace" font-size="11" fill="var(--t2)">Raw MCP, one server per app</text>
+
+        <circle cx="470" cy="80" r="8" fill="var(--signal)"></circle>
+        <text x="488" y="76" font-family="Newsreader, serif" font-style="italic" font-size="15" fill="var(--t1)">Composio</text>
+        <text x="488" y="94" font-family="JetBrains Mono, monospace" font-size="9.5" fill="var(--signal-t)">broad catalog, agent-native</text>
+      </svg>
+    </div>
+
+    <div class="tabs" id="narTabs">
+      <button class="tab on" onclick="setTab(this,'n1')">How it reads today</button>
+      <button class="tab" onclick="setTab(this,'n2')">What I'd lead with</button>
+    </div>
+
+    <div class="tpanel on" data-panel="n1">
+      <div class="panel-box">
+        <span class="panel-tag">Paraphrased from composio.dev</span>
+        <div class="panel-h">"Connect Claude, ChatGPT, or Cursor to Gmail, Slack, GitHub, Notion, and 1,000+ more apps, through MCP or a direct API."</div>
+        <div class="panel-body">This is a <strong>list-of-apps</strong> pitch. It answers "can I connect to X" and stops there.</div>
+        <div class="panel-why"><strong>Why it undersells:</strong> the differentiation is real, but it's buried under a feature list every competitor can also truthfully claim.</div>
+      </div>
+    </div>
+
+    <div class="tpanel" data-panel="n2">
+      <div class="panel-box gold">
+        <span class="panel-tag" style="color:var(--violet-t);background:var(--violet-dim);">Proposed reframe, strategic recommendation</span>
+        <div class="panel-h">Lead with what happens at tool number 400, not tool number one.</div>
+        <div class="panel-body">Everyone can connect an agent to Slack. The interesting claim is what happens once a team has connected forty things: the agent still only sees a handful of meta-tools, and every real call it makes sharpens how reliably that tool resolves next time. That's a scaling story, not a connector story.</div>
+        <div class="asset-card">
+          <span class="asset-tag">Proposed hero line</span>
+          <div class="asset-text">Your agent doesn't need to know about every tool you own. It needs to find the right one, in the moment it needs it, and get better at finding it every time it tries.</div>
+        </div>
+      </div>
+    </div>
+
+    <p class="pull rv">The category message is "connect your agent to your tools." The company message should be "your catalog gets more useful as it gets bigger, not less."</p>
+  </div>
+</section>
+
+<!-- 02 LAUNCH -->
+<section class="part" id="launch">
+  <div class="wrap">
+    <div class="sec-label rv"><span class="sec-num">02</span><span class="sec-title">Launch Plan</span></div>
+    <h2 class="part-h rv">Tool Router is already the recommended path in Composio's own docs. Most of the market hasn't heard that yet.</h2>
+    <p class="part-lead rv">Rube shipped first. Tool Router followed as, in the team's own words, "the official way" to build on top of it, with more control over toolkits and auth.</p>
+    <p class="part-lead rv">That's a real product progression, but the public story is still mostly docs pages and a changelog. Here's the launch I'd run around it.</p>
+
+    <div class="tl rv">
+      <div class="tl-node"><div class="tl-dot"></div><div class="tl-lab">Awareness</div></div>
+      <div class="tl-node"><div class="tl-dot"></div><div class="tl-lab">Consideration</div></div>
+      <div class="tl-node gold"><div class="tl-dot"></div><div class="tl-lab">Conversion</div></div>
+      <div class="tl-node gold"><div class="tl-dot"></div><div class="tl-lab">Enterprise</div></div>
+    </div>
+
+    <div class="lp-grid rv">
+      <div class="lp-card">
+        <span class="lp-tag">Awareness</span>
+        <h4>Name the failure before the fix</h4>
+        <p>A piece built around the context-bloat problem itself: what happens to an agent's accuracy at 700 raw schemas versus seven meta-tools. Syndicated where that developer already argues about it.</p>
+      </div>
+      <div class="lp-card">
+        <span class="lp-tag">Consideration</span>
+        <h4>Own the comparison ground</h4>
+        <p>Zapier, Peliqan, and Merge have already published head-to-head reads on Composio. Composio needs its own version, in its own voice, of when to reach for Tool Router versus the alternatives.</p>
+      </div>
+      <div class="lp-card gold">
+        <span class="lp-tag">Conversion</span>
+        <h4>Let the playground be the demo</h4>
+        <p>Type a task, watch it run against real, pre-authenticated tools. That belongs at the top of the launch, not two clicks into the docs.</p>
+      </div>
+      <div class="lp-card gold">
+        <span class="lp-tag">Enterprise</span>
+        <h4>Give governance its own moment</h4>
+        <p>MCP Gateway carries the SOC 2, RBAC, and audit trail story, but it's sales-assisted and easy to miss. A separate piece for the platform team closes that gap.</p>
+      </div>
+    </div>
+
+    <p class="disclaimer">Directional plan only. Feature names, tiering, and the "recommended path" framing above are pulled from Composio's public docs and blog; sequencing, framing, and prioritization are my own recommendation, not a claim about Composio's actual roadmap.</p>
+  </div>
+</section>
+
+<!-- 03 PROOF & CONTENT -->
+<section class="part" id="proof">
+  <div class="wrap">
+    <div class="sec-label rv"><span class="sec-num">03</span><span class="sec-title">Proof &amp; Content Gaps</span></div>
+    <h2 class="part-h rv">The gap isn't more docs. It's proof this survives contact with somebody else's tool sprawl.</h2>
+    <p class="part-lead rv">A developer evaluating this category is choosing between four instincts: build it themselves, reach for a workflow builder, wire up raw MCP per app, or hand it to a managed layer.</p>
+    <p class="part-lead rv">Each is a reasonable start, and each breaks differently at volume. That comparison, told honestly, is the content Composio doesn't own yet.</p>
+
+    <div class="cmp-table rv">
+      <div class="cmp-row cmp-head-row">
+        <div class="cmp-cell"></div>
+        <div class="cmp-cell">Build it yourself</div>
+        <div class="cmp-cell">Workflow builder</div>
+        <div class="cmp-cell">Raw MCP per app</div>
+        <div class="cmp-cell win">Composio</div>
+      </div>
+      <div class="cmp-row">
+        <div class="cmp-cell">Auth &amp; token refresh</div>
+        <div class="cmp-cell">You own every OAuth flow, per app, forever</div>
+        <div class="cmp-cell">Handled, but scoped to that platform's workflows</div>
+        <div class="cmp-cell">Re-implemented per server, no shared layer</div>
+        <div class="cmp-cell">Managed centrally, per user and per environment</div>
+      </div>
+      <div class="cmp-row">
+        <div class="cmp-cell">Context cost at scale</div>
+        <div class="cmp-cell">Grows linearly with every tool you add</div>
+        <div class="cmp-cell">Not agent-native, fixed trigger-action steps</div>
+        <div class="cmp-cell">Every server's full tool list loads at once</div>
+        <div class="cmp-cell">Meta-tools search on demand, catalog size stops mattering</div>
+      </div>
+      <div class="cmp-row">
+        <div class="cmp-cell">When an API changes</div>
+        <div class="cmp-cell">Your team finds out in production</div>
+        <div class="cmp-cell">Vendor patches it, on their schedule</div>
+        <div class="cmp-cell">Whoever maintains that server, if anyone does</div>
+        <div class="cmp-cell">Composio maintains and versions the toolkit</div>
+      </div>
+      <div class="cmp-row">
+        <div class="cmp-cell">Governance</div>
+        <div class="cmp-cell">Whatever you build, no more</div>
+        <div class="cmp-cell">Org-wide admin, built for humans clicking buttons</div>
+        <div class="cmp-cell">Minimal, mostly per-server</div>
+        <div class="cmp-cell">RBAC and audit trail at the Enterprise tier</div>
+      </div>
+    </div>
+
+    <div class="asset-card rv">
+      <span class="asset-tag">Sales enablement idea</span>
+      <div class="asset-text">A one-page "tool reliability" sheet for competitive deals: Composio's own docs note that tools are tuned against real error and success rates as usage accumulates. That's a compounding-accuracy story, not a one-time integration count.</div>
+    </div>
+    <p class="disclaimer">No specific accuracy numbers are asserted here since none are publicly disclosed; the recommendation is to source real, current figures internally before shipping this asset.</p>
+  </div>
+</section>
+
+<!-- 04 AGENTIC WORKFLOW -->
+<section class="part" id="workflow">
+  <div class="wrap">
+    <div class="sec-label rv"><span class="sec-num">04</span><span class="sec-title">Agentic Workflow</span></div>
+    <h2 class="part-h rv">If I'm asking the market to trust agents with their tools, I should be running one on my own first.</h2>
+    <p class="part-lead rv">Part of this role is building agentic workflows that make the marketing team faster, not just writing about the ones engineering ships.</p>
+    <p class="part-lead rv">Here's a real one I'd build in the first month, using Composio itself: a weekly signal digest that drafts a brief instead of demanding someone assemble one from six tabs.</p>
+
+    <div class="flow rv">
+      <div class="flow-step">
+        <div class="flow-num">01 &middot; Watch</div>
+        <h4>Set the sources</h4>
+        <p>A Tool Router session scoped to GitHub, X, and the support Slack channel: watched competitor repos, mentions of Composio and its closest alternatives, and recurring customer questions.</p>
+        <div class="flow-arr">&rarr;</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">02 &middot; Collect</div>
+        <h4>Pull the week's signal</h4>
+        <p>The agent searches for the specific tools it needs (GitHub releases, X search, Slack history) instead of holding every possible tool in context, then pulls only what changed since the last run.</p>
+        <div class="flow-arr">&rarr;</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">03 &middot; Draft</div>
+        <h4>Write the brief</h4>
+        <p>A short Notion doc: what shipped, what got asked about twice or more, one line on what it might mean for messaging. No numbers invented, no claims the source data doesn't support.</p>
+        <div class="flow-arr">&rarr;</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">04 &middot; Review &amp; ship</div>
+        <h4>Human before it moves</h4>
+        <p>The agent posts the draft to the marketing Slack channel and stops. Nothing external goes out until a person reads it. Reliable is different from unattended, and this workflow stays on the right side of that line.</p>
+      </div>
+    </div>
+    <p class="disclaimer">Proposed workflow, not a description of an existing Composio internal tool. Built to be shippable with the toolkits Composio's own docs confirm exist today: GitHub, Slack, Notion, and X.</p>
+  </div>
+</section>
+
+<!-- 05 LANDSCAPE -->
+<section class="part" id="landscape">
+  <div class="wrap">
+    <div class="sec-label rv"><span class="sec-num">05</span><span class="sec-title">Ecosystem &amp; Landscape</span></div>
+    <h2 class="part-h rv">Composio doesn't compete with one company. It competes with three instincts a buyer already trusts.</h2>
+    <p class="part-lead rv">Zapier has already published its own read on Composio, candidly noting the framing has a bias baked in. Peliqan and Merge have done the same.</p>
+    <p class="part-lead rv">That's a signal worth acting on: the market is already sorting these tools into buckets, and each bucket wants a different opening line.</p>
+
+    <div class="spectrum rv">
+      <div class="spectrum-track"></div>
+      <div class="spectrum-nodes">
+        <div class="spectrum-node"><div class="spectrum-dot"></div><div class="spectrum-lab">Owns it themselves</div></div>
+        <div class="spectrum-node"><div class="spectrum-dot"></div><div class="spectrum-lab">Automates it, click by click</div></div>
+        <div class="spectrum-node"><div class="spectrum-dot"></div><div class="spectrum-lab">Delegates it, with guardrails</div></div>
+      </div>
+    </div>
+
+    <div class="buyer-grid rv">
+      <div class="buyer-card">
+        <div class="buyer-tag">The builder</div>
+        <h4>Ships agents in code</h4>
+        <p>Already picked a framework like LangChain, CrewAI, or the Vercel AI SDK. Wants a clean SDK and one thing to authenticate, not a visual builder.</p>
+        <p class="line"><strong>Meets them with:</strong> code-first docs, not a landing page promising "no code."</p>
+      </div>
+      <div class="buyer-card">
+        <div class="buyer-tag">The automation habit</div>
+        <h4>Coming from Zapier or Make</h4>
+        <p>Trusts task-based, click-to-build tools because that's what worked for years. Needs to see where that model breaks once an agent, not a human, is deciding what to run.</p>
+        <p class="line"><strong>Meets them with:</strong> a specific failure mode, like context bloat, not a feature comparison chart.</p>
+      </div>
+      <div class="buyer-card">
+        <div class="buyer-tag">The platform team</div>
+        <h4>Owns governance, not code</h4>
+        <p>Cares about audit trails, RBAC, and where SOC 2 sits in the pricing tiers, since they're the ones paged when an agent does something it shouldn't.</p>
+        <p class="line"><strong>Meets them with:</strong> the Enterprise tier story told honestly, upfront.</p>
+      </div>
+    </div>
+    <p class="pull">Somebody else is already writing Composio's comparison content. The fastest way to fix that is to write a better, more honest version first.</p>
+  </div>
+</section>
+
+<!-- 06 OTHER WORK -->
+<section class="part" id="work" style="border-bottom:none;">
+  <div class="wrap">
+    <div class="sec-label rv"><span class="sec-num">06</span><span class="sec-title">Similar Work</span></div>
+    <h2 class="part-h rv">Same lane: developer-facing, technical buyers, infrastructure earning trust before adoption.</h2>
+
+    <div class="wgrid">
+      <a class="wcard rv" href="https://bhanuexcalibur.github.io/Razorpay/" target="_blank" rel="noopener">
+        <span class="wcard-tag">Full PoW &middot; Agentic payments</span>
+        <h4>Razorpay</h4>
+        <p>Positioning and a recorded walkthrough for agentic payments infrastructure: the same problem Composio has, translating a technical, agent-facing capability into language a non-engineer buyer will actually act on.</p>
+        <span class="wcard-arr">&rarr;</span>
+      </a>
+
+      <a class="wcard rv" href="https://bhanuexcalibur.github.io/Stripe/" target="_blank" rel="noopener">
+        <span class="wcard-tag">Messaging audit &middot; Developer infrastructure</span>
+        <h4>Stripe</h4>
+        <p>A pricing narrative split across a self-serve developer shipping a first integration and an enterprise buyer who needs the same model to survive a CFO conversation. Composio's own Growth-to-Enterprise jump is the same dual-register problem.</p>
+        <span class="wcard-arr">&rarr;</span>
+      </a>
+
+      <a class="wcard rv" href="https://bhanuexcalibur.github.io/Boundless-PoW/" target="_blank" rel="noopener">
+        <span class="wcard-tag">Messaging audit &middot; Multi-buyer technical</span>
+        <h4>Boundless</h4>
+        <p>Three different openings for one compliance infrastructure product, written for a risk officer, a CTO, and a partner BD lead. The buyer-grid exercise above for Composio is the same muscle, applied to builders, automation buyers, and platform teams instead.</p>
+        <span class="wcard-arr">&rarr;</span>
+      </a>
+
+      <a class="wcard rv" href="https://bhanuexcalibur.github.io/Shippo/" target="_blank" rel="noopener">
+        <span class="wcard-tag">Full PoW &middot; API-first infrastructure</span>
+        <h4>Shippo</h4>
+        <p>Positioning for a developer-facing shipping API where the buyer evaluates the product by integrating it, not by reading a deck. The same evaluation pattern Composio's own playground is built around.</p>
+        <span class="wcard-arr">&rarr;</span>
+      </a>
+
+      <a class="wcard full rv" href="https://bhanuexcalibur.github.io/Canonical/" target="_blank" rel="noopener">
+        <span class="wcard-tag">Full PoW &middot; Open-source, technical audience</span>
+        <h4>Canonical</h4>
+        <p>GTM work for an open-source, infrastructure-layer product with a highly technical audience and a credibility bar that has to be earned in public, on GitHub and in changelogs, not just on a marketing site. Included because Composio's own open-source SDK and public GitHub presence carry the same requirement.</p>
+        <span class="wcard-arr">&rarr;</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- SIGNATURE -->
+<div class="wrap">
+  <div class="sig">
+    <div>
+      <div class="sig-name">Bhanu <span>Kumar</span></div>
+      <div class="sig-links">
+        <a href="mailto:bhanukumar0902@gmail.com">bhanukumar0902@gmail.com</a><br>
+        <a href="https://linkedin.com/in/bhanuexcalibur" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+    </div>
+    <div class="sig-btns">
+      <a class="sbtn pri" href="mailto:bhanukumar0902@gmail.com">
+        Get in touch
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M2.5 6.5h8M7.5 3.5l3 3-3 3" stroke="#04141c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+      <a class="sbtn ghost" href="https://drive.google.com/file/d/1vgmrgaCIx3ifM2NH4kTDVpvSU76znomr/view" target="_blank" rel="noopener">Full resume &rarr;</a>
+    </div>
+  </div>
+  <div class="note">Company facts above (funding, investors, product names, integrations, pricing tiers) are sourced from Composio's public site, docs, blog, and the job post. Strategic recommendations, the workflow example, and the launch plan are my own thinking, flagged as proposals rather than claims about Composio's actual roadmap.</div>
+</div>
+
+<script>
+function toggleMob(){document.getElementById('hbg').classList.toggle('open');document.getElementById('mobm').classList.toggle('open');}
+function closeMob(){document.getElementById('hbg').classList.remove('open');document.getElementById('mobm').classList.remove('open');}
+
+function updateProgress(){
+  var h = document.documentElement;
+  var pct = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+  document.getElementById('pbar').style.width = pct + '%';
+}
+window.addEventListener('scroll', updateProgress, {passive:true});
+
+var rvIo = new IntersectionObserver(function(entries){
+  entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); } });
+},{threshold:0.12});
+document.querySelectorAll('.rv').forEach(function(el){ rvIo.observe(el); });
+
+function setTab(btn, panelId){
+  var nav = btn.parentElement;
+  nav.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('on'); t.classList.remove('gold'); });
+  btn.classList.add('on');
+  if(panelId === 'n2'){ btn.classList.add('gold'); }
+  var container = nav.parentElement;
+  container.querySelectorAll('.tpanel').forEach(function(p){ p.classList.remove('on'); });
+  container.querySelector('[data-panel="'+panelId+'"]').classList.add('on');
+}
+
+/* ===== TOOL ROUTER HERO WIDGET ===== */
+var badPool = ['GITHUB_LIST_REPOS','GITHUB_CREATE_ISSUE','SLACK_LIST_CHANNELS','SLACK_GET_USER','SALESFORCE_GET_LEAD','SALESFORCE_UPDATE_LEAD','NOTION_QUERY_DB','NOTION_CREATE_PAGE','GMAIL_SEND_EMAIL','GMAIL_LIST_THREADS','LINEAR_LIST_ISSUES','HUBSPOT_UPDATE_CONTACT','JIRA_CREATE_TICKET','CALENDAR_CREATE_EVENT','ASANA_LIST_TASKS','DOCUSIGN_SEND'];
+
+var scenarios = [
+  { label:'Reply to a hot lead', tool:'SALESFORCE_UPDATE_LEAD', result:'Lead marked "Hot", follow-up logged to Salesforce.' },
+  { label:'Post the release note', tool:'SLACK_SEND_MESSAGE', result:'Release note posted to #product-updates.' },
+  { label:'Open a bug as an issue', tool:'GITHUB_CREATE_ISSUE', result:'Issue opened in the repo, labeled and assigned.' }
+];
+var trIndex = 0, trRunning = false, trInvited = false;
+
+function buildTasks(){
+  var wrap = document.getElementById('trTasks');
+  wrap.innerHTML = '';
+  scenarios.forEach(function(s,i){
+    var b = document.createElement('button');
+    b.className = 'tr-task' + (i===trIndex ? ' on' : '');
+    b.textContent = s.label;
+    b.onclick = function(){ if(!trRunning){ trIndex = i; document.getElementById('replayBtn').classList.remove('invite'); runRouter(); } };
+    wrap.appendChild(b);
+  });
+}
+function buildDots(){
+  var dots = document.getElementById('trDots');
+  dots.innerHTML = '';
+  scenarios.forEach(function(s,i){
+    var d = document.createElement('button');
+    d.className = 'tr-dot' + (i===trIndex ? ' on' : '');
+    d.setAttribute('aria-label','Scenario '+(i+1));
+    d.onclick = function(){ if(!trRunning){ trIndex = i; document.getElementById('replayBtn').classList.remove('invite'); runRouter(); } };
+    dots.appendChild(d);
+  });
+}
+
+function runRouter(){
+  if(trRunning) return;
+  trRunning = true;
+  var s = scenarios[trIndex];
+  buildTasks(); buildDots();
+
+  var badChips = document.getElementById('badChips');
+  var goodChips = document.getElementById('goodChips');
+  badChips.innerHTML = ''; goodChips.innerHTML = '';
+  document.getElementById('badMeter').style.width = '0%';
+  document.getElementById('goodMeter').style.width = '0%';
+  document.getElementById('badCount').textContent = '0 schemas';
+  document.getElementById('goodCount').textContent = '0 schemas';
+  document.getElementById('trResult').classList.remove('in');
+
+  var shuffled = badPool.slice().sort(function(){return Math.random()-0.5;});
+  shuffled.forEach(function(name,i){
+    var c = document.createElement('div');
+    c.className = 'tr-chip';
+    c.textContent = name;
+    badChips.appendChild(c);
+    setTimeout(function(){
+      c.classList.add('in');
+      var n = 1200 + Math.round((i+1)/shuffled.length*47);
+      document.getElementById('badCount').textContent = n.toLocaleString()+' schemas';
+      document.getElementById('badMeter').style.width = Math.min(92,(i+1)/shuffled.length*92)+'%';
+    }, 50 + i*70);
+  });
+
+  var badDone = 50 + shuffled.length*70 + 200;
+
+  setTimeout(function(){
+    var c = document.createElement('div');
+    c.className = 'tr-chip';
+    c.textContent = 'COMPOSIO_SEARCH_TOOLS(query)';
+    goodChips.appendChild(c);
+    setTimeout(function(){ c.classList.add('in'); document.getElementById('goodCount').textContent='1 meta-tool'; document.getElementById('goodMeter').style.width='4%'; }, 40);
+  }, badDone);
+
+  setTimeout(function(){
+    var c2 = document.createElement('div');
+    c2.className = 'tr-chip exec';
+    c2.textContent = s.tool;
+    goodChips.appendChild(c2);
+    setTimeout(function(){ c2.classList.add('in'); document.getElementById('goodCount').textContent='1 tool, resolved'; }, 40);
+  }, badDone + 550);
+
+  setTimeout(function(){
+    document.getElementById('trResultText').textContent = s.result;
+    document.getElementById('trResult').classList.add('in');
+  }, badDone + 1050);
+
+  setTimeout(function(){
+    trRunning = false;
+    if(!trInvited){
+      trInvited = true;
+      var btn = document.getElementById('replayBtn');
+      btn.classList.add('invite');
+      setTimeout(function(){ btn.classList.remove('invite'); }, 3600);
+    }
+  }, badDone + 1600);
+}
+
+function replayRouter(){
+  if(trRunning) return;
+  document.getElementById('replayBtn').classList.remove('invite');
+  trIndex = (trIndex + 1) % scenarios.length;
+  runRouter();
+}
+
+buildTasks(); buildDots();
+setTimeout(runRouter, 420);
+</script>
+
+</body>
+</html>
